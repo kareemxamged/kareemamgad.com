@@ -18,7 +18,7 @@ This repository is the code of my site: [kareemamgad.com](https://kareemamgad.co
 
 ## How the site is made
 
-Next.js 15, React 19 and TypeScript. The scenes, the glass header, the sounds and the scroll are written by hand in CSS, SVG and one small canvas, with no animation library on the home page. Every page is plain HTML before any script runs, works from the keyboard, and stays still for people who ask their system for less motion. English and Arabic are written separately.
+Next.js 15, React 19 and TypeScript. The scenes, the glass header and the scroll are plain CSS, SVG and one small canvas, with no animation library on the home page. The sounds are short audio clips that play when you press something. Every page is plain HTML before any script runs, works from the keyboard, and stays still for people who ask their system for less motion. English and Arabic are written separately.
 
 ## Write to me
 
