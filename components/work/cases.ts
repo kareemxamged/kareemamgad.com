@@ -84,9 +84,9 @@ export const CASES: Case[] = [
       description: "How I built Rezgee, an Islamic matrimony platform in Arabic and English, with family accounts, live chat, identity checks and access rules inside the database.",
       h1: "A marriage platform that reads in both directions.",
       lead: "Rezgee is an Islamic matrimony platform, live in Arabic and English. People share very private things on it, so the first question was who can see what.",
-      facts: [["Kind", "Full web platform, live"], ["Languages", "Arabic and English"], ["Built with", "React, TypeScript, Supabase"], ["Code", "Public on GitHub"]],
+      facts: [["Kind", "Full web platform, live"], ["Languages", "Arabic and English"], ["Built with", "React, TypeScript, Supabase"], ["Code", "Private, explained on GitHub"]],
       parts: [
-        ["Who can see what", "The rules live in the database, not only on the screen. Row Level Security decides which rows each person can read, so a mistake on one page does not open somebody else's profile. The code is public, so anyone can read the rules. The repository holds 59 migration files."],
+        ["Who can see what", "The rules live in the database, not only on the screen. Row Level Security decides which rows each person can read. The rules grew with the product: the database history holds 59 migration files."],
         ["Family is part of it", "A member can link a family account, and the link needs approval first. A parent can take part without sharing one password between two people."],
         ["Checks before trust", "Members can upload documents to show who they are. An admin reviews them by hand, and the profile gets a badge. Two-factor login works for members and, separately, for admins."],
         ["Plans, payments and one admin panel", "Each paid plan has its own daily limits. There are two payment gateways, and bank transfer. Users, articles, plans and newsletters are all run from one admin panel."],
@@ -98,9 +98,9 @@ export const CASES: Case[] = [
       description: "كيف بنيت رزقي، منصة زواج إسلامية بالعربية والإنجليزية، فيها حسابات للأهل ومحادثة مباشرة وتوثيق للهوية وقواعد صلاحيات داخل قاعدة البيانات.",
       h1: "منصة زواج بتتقري من الناحيتين.",
       lead: "رزقي منصة زواج إسلامية تعمل الآن بالعربية والإنجليزية. يشارك الناس عليها أشياء خاصة جدًا، فكان السؤال الأول: من يرى ماذا؟",
-      facts: [["النوع", "منصة ويب كاملة تعمل الآن"], ["اللغات", "العربية والإنجليزية"], ["مبنية بـ", "React وTypeScript وSupabase"], ["الكود", "منشور على GitHub"]],
+      facts: [["النوع", "منصة ويب كاملة تعمل الآن"], ["اللغات", "العربية والإنجليزية"], ["مبنية بـ", "React وTypeScript وSupabase"], ["الكود", "خاص، وشرحه على GitHub"]],
       parts: [
-        ["مين يشوف إيه؟", "القواعد داخل قاعدة البيانات، وليست على الشاشة فقط. هي التي تحدد الصفوف التي يقرؤها كل شخص، فلا يفتح خطأ في صفحة واحدة ملفَّ شخص آخر. والكود منشور، فيستطيع أي أحد قراءة القواعد. وفي المستودع 59 ملف ترحيل."],
+        ["مين يشوف إيه؟", "القواعد داخل قاعدة البيانات، وليست على الشاشة فقط. هي التي تحدد الصفوف التي يقرؤها كل شخص. وكبرت القواعد مع المنتج، ففي تاريخ قاعدة البيانات 59 ملف ترحيل."],
         ["الأهل جزء من الموضوع", "يستطيع العضو أن يربط حسابًا للأهل، ويحتاج الربط إلى موافقة أولًا. وهكذا يشارك الأب أو الأم من غير كلمة مرور واحدة بين شخصين."],
         ["نتأكد الأول", "يرفع العضو مستندات تثبت هويته، ويراجعها مشرف بنفسه، ثم تظهر على الملف علامة توثيق. والدخول بخطوتين متاح للأعضاء، وللمشرفين بشكل منفصل."],
         ["باقات ودفع ولوحة واحدة", "لكل باقة مدفوعة حدودها اليومية. وهناك بوابتا دفع، وتحويل بنكي. أما المستخدمون والمقالات والباقات والنشرات فتُدار كلها من لوحة واحدة."],
@@ -116,7 +116,7 @@ export const CASES: Case[] = [
       description: "How I built SH Bakhoor & Perfumes, a live Arabic online store in Next.js and Supabase: orders that appear live, printable shipping labels and alerts on Telegram.",
       h1: "An incense shop, from the first click to the shipping label.",
       lead: "SH Bakhoor & Perfumes is a live store for a Saudi incense and perfume brand. I built it from scratch, in Arabic, with the owner's dashboard behind it.",
-      facts: [["Kind", "Online store, live"], ["Market", "Saudi Arabia"], ["Built with", "Next.js, React, Supabase"], ["Code", "Public on GitHub"]],
+      facts: [["Kind", "Online store, live"], ["Market", "Saudi Arabia"], ["Built with", "Next.js, React, Supabase"], ["Code", "Private, explained on GitHub"]],
       parts: [
         ["The shop", "Written and laid out from right to left from day one. Search shows results as you type, the cart takes discount codes, and the delivery fee is whatever the owner sets."],
         ["The orders", "A new order appears on the dashboard the moment it is placed, and an alert goes to Telegram. The owner can change its status, edit it, or enter a phone order by hand."],
@@ -130,7 +130,7 @@ export const CASES: Case[] = [
       description: "كيف بنيت متجر SH للبخور بـ Next.js وSupabase: طلبات تظهر لحظة وصولها، وبوالص شحن للطباعة، وتنبيهات تصل على تيليجرام.",
       h1: "متجر بخور، من أول ضغطة لبوليصة الشحن.",
       lead: "SH للبخور متجر يعمل الآن لعلامة سعودية. بنيته من الصفر بالعربية، ومعه لوحة التحكم التي يعمل عليها صاحبه.",
-      facts: [["النوع", "متجر إلكتروني يعمل الآن"], ["السوق", "السعودية"], ["مبني بـ", "Next.js وReact وSupabase"], ["الكود", "منشور على GitHub"]],
+      facts: [["النوع", "متجر إلكتروني يعمل الآن"], ["السوق", "السعودية"], ["مبني بـ", "Next.js وReact وSupabase"], ["الكود", "خاص، وشرحه على GitHub"]],
       parts: [
         ["المتجر", "مكتوب ومرتب من اليمين إلى اليسار من أول يوم. البحث يعرض النتائج أثناء الكتابة، والسلة تقبل أكواد الخصم، ورسوم التوصيل يحددها صاحب المتجر."],
         ["الطلبات", "يظهر الطلب الجديد في اللوحة لحظة وصوله، ويصل تنبيه على تيليجرام. ويستطيع صاحب المتجر تغيير حالته أو تعديله، أو إدخال طلب جاءه بالهاتف."],

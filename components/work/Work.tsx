@@ -6,8 +6,8 @@ import { CASES, type Case } from "./cases";
 import Frame from "./Frame";
 
 const SAY = {
-  en: { all: "All projects", open: "Open the site", code: "Read the code on GitHub", next: "Next project", on: ["on a laptop", "on a phone"] },
-  ar: { all: "كل المشاريع", open: "افتح الموقع", code: "اقرأ الكود على GitHub", next: "المشروع التالي", on: ["على اللابتوب", "على الجوال"] },
+  en: { all: "All projects", open: "Open the site", code: "How it is built, on GitHub", next: "Next project", on: ["on a laptop", "on a phone"] },
+  ar: { all: "كل المشاريع", open: "افتح الموقع", code: "شرح المشروع على GitHub", next: "المشروع التالي", on: ["على اللابتوب", "على الجوال"] },
 };
 
 /* eslint-disable @next/next/no-img-element */
