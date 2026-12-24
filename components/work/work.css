@@ -1,0 +1,40 @@
+/* Project pages. A card from the home page, opened. Nothing here waits for a script. */
+.w :is(.w-top, .w-next) { --bg: var(--mint); background: var(--bg); color: var(--ink); }
+.w .is-rose { --bg: var(--rose); } .w .is-sand { --bg: var(--sand); }
+.w .is-deep { --bg: var(--night); --ink: var(--on-night); --soft: var(--veil); --green: var(--lift); --on-green: var(--on-lift); --line: var(--frame); --milk: var(--night); }
+.w-top { --h: min(94svh, 60vw); display: grid; gap: clamp(36px, 5vw, 88px); padding: clamp(112px, 15svh, 176px) var(--pad) clamp(48px, 6vw, 104px); border-radius: 0 0 46px 40px; }
+.w-top:not(.l-voice) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: center; } .w-top.l-code, .w-top.l-audit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.w-back { font-size: 17px; } .w-back a { display: inline-block; padding: 10px 0; }
+.w .w-top h1 { max-width: none; margin-top: 14px; font-weight: 500; font-size: clamp(46px, 5.7vw, 104px); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
+.w-top h1 span { display: block; margin-top: .62em; font-size: .46em; font-weight: 440; line-height: 1.18; letter-spacing: -.025em; }
+.w-lead { margin-top: 22px !important; max-width: 33em; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.55; }
+.w .w-top.l-voice h1 { font-size: clamp(46px, 8.4vw, 150px); } .l-voice h1 span { font-size: .36em; margin-top: .5em; }
+.w .w-scene { min-width: 0; } .l-voice .d-lens { max-width: 560px; }
+.w-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px clamp(24px, 3.4vw, 64px); padding: clamp(40px, 4.4vw, 76px) var(--pad); border-bottom: 1px solid var(--line); }
+.w-facts dt { color: var(--soft); font-size: 16px; } .w-facts dd { margin-top: 6px; font-size: clamp(18px, 1.4vw, 23px); font-weight: 460; line-height: 1.38; }
+.w-part { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px clamp(32px, 6vw, 110px); padding: clamp(40px, 4.8vw, 84px) var(--pad); }
+.w-facts + .w-part { padding-top: clamp(64px, 8vw, 140px); } .w-part:last-child { padding-bottom: clamp(80px, 10vw, 170px); }
+.w-part h2 { max-width: 11em; font-weight: 480; font-size: clamp(30px, 3.5vw, 58px); line-height: 1.08; letter-spacing: -.033em; text-wrap: balance; }
+.w-part p { max-width: 33em; padding-top: .28em; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.6; }
+.d .w-next { display: grid; gap: 6px; margin: 0 clamp(8px, 2.8vw, 48px); padding: clamp(30px, 4.2vw, 74px) calc(var(--pad) - clamp(8px, 2.8vw, 48px)); border-radius: 44px 38px 46px 40px; text-decoration: none; transition: border-radius .5s var(--out); }
+.d .w-next:hover { color: var(--ink); border-radius: 26px 60px 28px 62px; }
+.w-next b { font-weight: 500; font-size: clamp(40px, 6.6vw, 118px); line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; } .w-next span:last-child { margin-top: 10px; font-size: clamp(18px, 1.6vw, 26px); line-height: 1.35; }
+.w-end { display: grid; grid-template-columns: 1.15fr 1fr; gap: 30px; align-items: end; padding: clamp(80px, 9vw, 150px) var(--pad) 0; overflow: hidden; }
+/* The room under the words is for the words only: on his photo it would lift the shirt off the edge and slide the lenses down his face. */
+.w-end > :not(.d-me) { align-self: center; padding-bottom: clamp(56px, 7vw, 110px); } .w-end p { margin-top: 18px; font-size: clamp(17px, 1.4vw, 22px); }
+.w-end .d-me { position: relative; inset: auto; align-self: end; width: 100%; max-width: 620px; height: auto; margin-inline-start: auto; margin-inline-end: calc(var(--pad) * -.6); }
+.w-lost { display: grid; align-content: center; min-height: 82svh; padding: 130px var(--pad) 60px; } .w-lost p { margin-top: 24px; max-width: 32em; font-size: clamp(18px, 1.5vw, 24px); } .w-lost [dir="rtl"] { margin-top: 48px; }
+.d[dir="rtl"] .w-top h1 { font-size: clamp(42px, 5.2vw, 94px); line-height: 1.2; } .d[dir="rtl"] .w-top h1 span { line-height: 1.5; letter-spacing: 0; margin-top: .5em; } .d[dir="rtl"] .w-top.l-voice h1 { font-size: clamp(44px, 7.4vw, 132px); }
+.d[dir="rtl"] .w-lead { line-height: 1.8; } .d[dir="rtl"] .w-part h2 { line-height: 1.38; font-size: clamp(28px, 3.1vw, 52px); } .d[dir="rtl"] .w-part p { line-height: 1.85; padding-top: .2em; } .d[dir="rtl"] .w-next b { line-height: 1.3; font-size: clamp(36px, 5.8vw, 102px); } .d[dir="rtl"] :is(.w-facts dd, .w-next span:last-child) { line-height: 1.65; }
+@media (max-width: 860px) {
+  .w-top, .w .w-top:is(.l-site, .l-code, .l-audit) { grid-template-columns: 1fr; padding-top: 104px; border-radius: 0 0 36px 32px; } .w .d-screens { max-width: 620px; order: 0; margin-top: 8px; }
+  .w-facts { grid-template-columns: 1fr 1fr; } .w-part { grid-template-columns: 1fr; } .w-part h2 { max-width: 15em; }
+}
+@media (max-width: 640px) { .w-facts { grid-template-columns: 1fr; gap: 20px; } .w-end { grid-template-columns: 1fr; } .w-end > :not(.d-me) { padding-bottom: 10px; } .w-end .d-me { margin-inline: auto; } }
+@media (max-width: 860px) { .w .l-voice h1 span, .d[dir="rtl"] .l-voice h1 span { font-size: .5em; } .w .d-lens dt { white-space: nowrap; } }
+/* About him: the photo stands on the lower edge of the coloured field. */
+.w-top.l-me { padding-bottom: 0; align-items: end; } .w .w-top.l-me { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .l-me > div:first-child { align-self: center; padding-bottom: clamp(48px, 6vw, 104px); }
+.w-top.l-me .d-me { position: relative; inset: auto; align-self: end; width: 100%; max-width: 640px; height: auto; justify-self: end; }
+.w-part p a { font-weight: 450; }
+.w-end:not(:has(.d-me)) { grid-template-columns: 1fr; }
+@media (max-width: 860px) { .w .w-top.l-me { grid-template-columns: 1fr; } .l-me > div:first-child { padding-bottom: 0; } .w-top.l-me .d-me { justify-self: center; } }
