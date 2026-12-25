@@ -1,5 +1,5 @@
 /* Project pages. A card from the home page, opened. Nothing here waits for a script. */
-.w :is(.w-top, .w-next) { --bg: var(--mint); background: var(--bg); color: var(--ink); }
+.w :is(.w-top, .w-next) { --bg: var(--wash); background: var(--bg); color: var(--ink); }
 .w .is-rose { --bg: var(--rose); } .w .is-sand { --bg: var(--sand); }
 .w .is-deep { --bg: var(--night); --ink: var(--on-night); --soft: var(--veil); --green: var(--lift); --on-green: var(--on-lift); --line: var(--frame); --milk: var(--night); }
 .w-top { --h: min(94svh, 60vw); display: grid; gap: clamp(36px, 5vw, 88px); padding: clamp(112px, 15svh, 176px) var(--pad) clamp(48px, 6vw, 104px); border-radius: 0 0 46px 40px; }

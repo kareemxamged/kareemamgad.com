@@ -1,17 +1,20 @@
 .d {
-  --milk: #cfe0ee; --ink: #14233b; --soft: #45566f; --line: #b3c9dc; --card: #f4f9fd;
+  --milk: #cfe0ee; --ink: #14233b; --soft: #36465f; --line: #b3c9dc; --card: #f4f9fd;
   --mint: #b9d3e8; --green: #1b3f7a; --on-green: #f4f9fd; --deep: #142a4d; --on-deep: #e3eefa; --rose: #f7d9cd; --rim: #ffffff; --sand: #f4e3b0; --miss: #8f3216;
   /* The same in light and dark: the dark card, the light accent on it, the colour of things you press, and the four threads of the opening. */
   --night: #142a4d; --on-night: #e3eefa; --lift: #a9cdf5; --on-lift: #132545; --veil: #a9b8d2; --frame: #465977; --dots: #a9cdf5; --shade: #283650;
   --act: #1b3f7a; --on-act: #f4f9fd; --act-deep: #132d58; --act-mid: #526d9a; --note: #f4f9fd; --note-ink: #14233b; --note-soft: #45566f; --note-done: #b9d3e8;
+  /* The sheets behind the page (ground.ts): the lowest, the highest, the line on an edge, its strength, the shadow. The wash turns them into --mint without hiding them. */
+  --under: #b9cfe3; --over: #e2edf6; --ridge: #1b3f7a; --ridges: .5; --drop: .16; --wash: rgb(7 106 183 / .11);
   --t1: #f4f9fd; --t2: #ffc4b3; --t3: #9fd0ff; --t4: #ffdc8a;
   --out: cubic-bezier(.16, 1, .3, 1); --pad: clamp(20px, 5.4vw, 96px);
-  position: relative; background: var(--milk); color: var(--ink); font-family: var(--face), system-ui, sans-serif; font-weight: 330; font-size: 18px; line-height: 1.6;
+  position: relative; isolation: isolate; background: var(--milk); color: var(--ink); font-family: var(--face), system-ui, sans-serif; font-weight: 330; font-size: 18px; line-height: 1.6;
   color-scheme: light; -webkit-font-smoothing: antialiased; transition: background-color .5s var(--out), color .5s var(--out);
 }
 .d[data-theme="dark"] {
   --milk: #16213a; --ink: #eef3fb; --soft: #a9b8d2; --line: #33425f; --card: #212e4b;
   --mint: #243a62; --green: #a9cdf5; --on-green: #132545; --deep: #0e1729; --on-deep: #e3eefa; --rose: #6a4148; --rim: #7189b3; --sand: #234a55; --night: #0e1729; --miss: #ffb899;
+  --under: #101a2f; --over: #21305a; --ridge: #a9cdf5; --ridges: .4; --drop: .42; --wash: rgb(89 152 248 / .21);
   color-scheme: dark;
 }
 /* The root layout is shared with the store pages and dressed for the old site. This takes that dress off while this page is open. */
@@ -20,6 +23,10 @@ html:has(.d) body { overflow-x: clip; max-width: none; background: none; font-fe
 html:has(.d)::-webkit-scrollbar { width: 0; }
 .d-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html:has(.d[data-theme="dark"]) { background: #16213a; }
+.d-ground { position: fixed; z-index: -1; inset: 0 0 auto; display: block; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; animation: d-lay 1.4s var(--out); } @keyframes d-lay { from { opacity: 0; } }
+/* Light to dark and back: one picture opens over the other (shell.ts), so nothing fades on its own meanwhile. */
+html:has(.d)::view-transition-group(root), html:has(.d)::view-transition-old(root), html:has(.d)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.d[data-swap], .d[data-swap] *, .d[data-swap] *::before, .d[data-swap] *::after { transition: none !important; }
 .d *, .d *::before, .d *::after { box-sizing: border-box; }
 .d :where(h1, h2, h3, h4, p, ul, ol, dl, dd, pre) { margin: 0; padding: 0; list-style: none; font: inherit; }
 .d img { display: block; max-width: none; }
@@ -110,7 +117,7 @@ html:has(.d[data-theme="dark"]) { background: #16213a; }
 
 /* The papers may hang over the next part. Only the bottom edge is open, and nothing else in the scene passes it. */
 .d-open { position: relative; z-index: 2; }
-.d-inside { position: relative; min-height: 100svh; clip-path: inset(0 0 -60svh); display: grid; place-content: center; justify-items: center; text-align: center; background: var(--mint); }
+.d-inside { position: relative; min-height: 100svh; clip-path: inset(0 0 -60svh); display: grid; place-content: center; justify-items: center; text-align: center; background: var(--wash); }
 .d-inside h2 { max-width: 11em; font-size: clamp(38px, 5.6vw, 96px); position: relative; z-index: 1; }
 .d-inside h2 span { display: block; }
 .d-fine { position: relative; z-index: 1; margin-top: 26px !important; font-size: 16px; }
@@ -133,9 +140,10 @@ html:has(.d[data-theme="dark"]) { background: #16213a; }
 .d[data-live] :is(.d-hero, .d-inside, .d-chart, .d-contact) { position: absolute; inset: 0; }
 .d[data-live] .d-hero, .d[data-live] .d-contact { overflow: visible; }
 .d[data-live] :is(.d-inside, .d-chart) { overflow: visible; clip-path: none; will-change: transform; }
-.d[data-live] :is(.d-inside, .d-chart)::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--big, 100%); height: var(--big, 100%); translate: -50% -50%; background: var(--mint); z-index: -1; }
+.d[data-live] :is(.d-inside, .d-chart)::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--big, 100%); height: var(--big, 100%); translate: -50% -50%; background: var(--wash); z-index: -1; }
+.d[data-live] :is(.d-inside, .d-chart) { background: none; }
 .d[data-live] .d-inside { visibility: hidden; }
-.d[data-live] .d-open[data-free] { overflow-y: visible; background: var(--mint); } .d[data-live] [data-free] .d-stage { overflow: visible; } .d[data-live] [data-free] .d-hero { visibility: hidden; } .d[data-live] [data-free] .d-inside::before { width: 100%; height: 100%; }
+.d[data-live] .d-open[data-free] { overflow-y: visible; background: var(--wash); } .d[data-live] [data-free] .d-stage { overflow: visible; } .d[data-live] [data-free] .d-hero { visibility: hidden; } .d[data-live] [data-free] .d-inside::before { display: none; }
 .d[data-live] .d-me { z-index: 2; }
 .d[data-live] :is(.d-hero, .d-contact) { pointer-events: none; } .d[data-live] :is(.d-hero, .d-contact) .d-say { pointer-events: auto; }
 .d[data-live] .d-me { will-change: transform; }
@@ -145,7 +153,7 @@ html:has(.d[data-theme="dark"]) { background: #16213a; }
 .d-head p, .d-audit > div:first-child p { margin-top: 24px; max-width: 34em; color: var(--ink); }
 
 /* voice note through a pair of glasses */
-.d-broker { background: var(--mint); padding-top: clamp(70px, 8vw, 130px); transition: background-color .5s var(--out); }
+.d-broker { background: var(--wash); padding-top: clamp(70px, 8vw, 130px); transition: background-color .5s var(--out); }
 .d-sec:not(.d-repo, .d-mail) > .d-head { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px clamp(32px, 6vw, 110px); align-items: end; }
 .d-sec:not(.d-repo, .d-mail) > .d-head p { margin: 0; }
 .d-pair { position: relative; display: flex; justify-content: center; align-items: center; }
@@ -287,7 +295,7 @@ html:has(.d[data-theme="dark"]) { background: #16213a; }
 .d[data-live] .d-how li:not(.is-now) { filter: blur(5px); opacity: .5; }
 
 /* the four parts */
-.d-index { background: var(--mint); padding: clamp(20px, 4vw, 60px) var(--pad) clamp(70px, 9vw, 150px); transition: background-color .5s var(--out); }
+.d-index { background: var(--wash); padding: clamp(20px, 4vw, 60px) var(--pad) clamp(70px, 9vw, 150px); transition: background-color .5s var(--out); }
 .d-index a { display: grid; grid-template-columns: 1.5fr 1fr; gap: 4px clamp(32px, 6vw, 110px); align-items: baseline; padding: clamp(12px, 1.5vw, 24px) 0; text-decoration: none; transition: filter .35s var(--out), opacity .35s var(--out); }
 .d-index b { font-weight: 480; font-size: clamp(31px, 4.6vw, 80px); line-height: 1.08; letter-spacing: -.04em; }
 /* Room for the paper that hangs over the edge, where there is one. */
@@ -311,7 +319,7 @@ html:has(.d[data-theme="dark"]) { background: #16213a; }
 .d-part { overflow-x: clip; }
 /* the list of parts slides in from both sides, like the threads */
 .d[data-live] .d-index li { transform: translateX(-14vw); opacity: 0; transition: transform .9s var(--out), opacity .4s; } .d[data-live] .d-index li:nth-child(even) { transform: translateX(14vw); } .d[data-live] .d-index li:nth-child(2) { transition-delay: .08s; } .d[data-live] .d-index li:nth-child(3) { transition-delay: .16s; } .d[data-live] .d-index li:nth-child(4) { transition-delay: .24s; } .d[data-live] .d-index[data-in] li { transform: none; opacity: 1; } .d-index { overflow-x: clip; }
-#ai { background: var(--mint); padding-top: clamp(30px, 4vw, 70px); transition: background-color .5s var(--out); }
+#ai { background: var(--wash); padding-top: clamp(30px, 4vw, 70px); transition: background-color .5s var(--out); }
 .d-verdict { font-weight: 520; color: var(--green); font-size: 18px !important; } .d-verdict[data-miss] { color: var(--miss); }
 
 /* a messy message becomes a row */
@@ -361,7 +369,7 @@ html:has(.d[data-theme="dark"]) { background: #16213a; }
 .d-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; margin-top: clamp(56px, 7vw, 110px) !important; padding: clamp(22px, 2.6vw, 40px); background: var(--rose); border-radius: 34px 30px 38px 32px; font-size: clamp(20px, 2vw, 32px) !important; line-height: 1.25; color: var(--ink) !important; font-weight: 430; } .d-more .d-btn { font-size: 18px; }
 
 /* what is stuck: six torn papers, one clean message */
-.d-stuck { background: var(--mint); transition: background-color .5s var(--out); }
+.d-stuck { background: var(--wash); transition: background-color .5s var(--out); }
 .d-desk { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(28px, 4vw, 72px); align-items: center; margin-top: clamp(40px, 5vw, 80px); }
 .d-desk ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.6vw, 26px); }
 .d-desk li { --t: -3deg; } .d-desk li:nth-child(2) { --t: 2deg; } .d-desk li:nth-child(3) { --t: -1.5deg; } .d-desk li:nth-child(4) { --t: 2.5deg; } .d-desk li:nth-child(5) { --t: -2.5deg; } .d-desk li:nth-child(6) { --t: 3deg; }
@@ -386,7 +394,7 @@ html:has(.d[data-theme="dark"]) { background: #16213a; }
 .d-hire dt { color: var(--soft); font-size: 16px; } .d-hire dd { margin-top: 4px; font-size: clamp(19px, 1.8vw, 30px); line-height: 1.35; font-weight: 430; letter-spacing: -.01em; } .d-hire dd a { display: block; width: fit-content; padding: 7px 0; }
 
 /* the eye chart, then back out to him */
-.d-chart { min-height: 100svh; padding: 3svh var(--pad); display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--mint); text-align: center; overflow: hidden; }
+.d-chart { min-height: 100svh; padding: 3svh var(--pad); display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--wash); text-align: center; overflow: hidden; }
 .d .d-chart h2 { font-size: clamp(17px, 1.4vw, 21px); font-weight: 420; letter-spacing: 0; line-height: 1.4; margin-bottom: 1svh; }
 .d-chart p { --s: calc(1 / (1 + var(--r) * .62 + var(--r) * var(--r) * .13)); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .75em; font-weight: 500; line-height: 1.32; letter-spacing: -.02em; font-size: max(16px, calc(min(15vw, 25svh) * var(--s))); }
 .d-contact .d-me { inset-inline: 0 auto; }
