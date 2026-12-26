@@ -38,3 +38,8 @@
 .w-part p a { font-weight: 450; }
 .w-end:not(:has(.d-me)) { grid-template-columns: 1fr; }
 @media (max-width: 860px) { .w .w-top.l-me { grid-template-columns: 1fr; } .l-me > div:first-child { padding-bottom: 0; } .w-top.l-me .d-me { justify-self: center; } }
+/* Same idea as the home page: the top and the ending are wide, the reading stands in from the edges. */
+@media (min-width: 861px) {
+  .w :is(.w-facts, .w-part, .w-end:not(:has(.d-me))) { --pad: var(--tuck); }
+  .d .w-next { --side: max(2.8vw, var(--tuck) * .62); margin-inline: var(--side); padding-inline: calc(var(--tuck) - var(--side)); }
+}
