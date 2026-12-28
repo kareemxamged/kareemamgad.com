@@ -1,107 +1,14 @@
 "use client";
 import { useEffect } from "react";
 import { intro } from "./intro";
+import { clamp, ease, pass, scene, spot } from "./motion";
 import { papers as loosePapers } from "./papers";
-import { lens, rim, type Side } from "./shape";
+import { letters, orders } from "./parts";
 import { sort } from "./sort";
 import { shell } from "./shell";
+import { walk } from "./walk";
 
 type Words = { dark: string; light: string; modes: string[]; ar: boolean; add: string; fix: string; flow: { ok: string; miss: string; empty: string }; track: { fix: string; cut: string; missed: string; all: string; fixed: string; broke: string } };
-
-const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const ease = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t); };
-
-/** One camera: from the photo, through a lens of his glasses, to the scene behind it. Reversed at the end of the page. */
-function camera(section: HTMLElement, inner: HTMLElement, side: Side, back: boolean) {
-  const stage = section.querySelector<HTMLElement>(".d-stage")!;
-  const me = section.querySelector<HTMLElement>(".d-me")!, say = section.querySelector<HTMLElement>(".d-say")!;
-  const eye = me.querySelector<HTMLElement>(`.is-${side}`)!;
-  const scraps = [...section.querySelectorAll<HTMLElement>(".d-scrap")], soft = scraps.map((e) => e.children[0] as HTMLElement), sharp = scraps.map((e) => e.children[1] as HTMLElement);
-  const [lx, ly] = lens[side].c;
-  const away = getComputedStyle(stage).direction === "rtl" ? 260 : -260;
-  let top = 0, run = 1, W = 0, H = 0, k = 1, cx = 0, cy = 0, S = 30, cur = -1, want = 0, low = 0, floor = 0, rest = 0;
-  // How much screen a phone adds under the stage while its browser bar is hidden. His photo stands on the bottom he sees.
-  const sag = () => { floor = Math.min(160, Math.max(0, innerHeight - H)); };
-  const measure = () => {
-    W = stage.clientWidth; H = stage.clientHeight; sag(); low = floor;
-    top = section.getBoundingClientRect().top + scrollY; run = section.offsetHeight - H;
-    k = me.offsetWidth / 1024; cx = me.offsetLeft + lx * k; cy = me.offsetTop + ly * k; rest = me.offsetHeight - ly * k;
-    // Just enough zoom for the lens to clear all four corners of the screen, with the browser bar hidden or not.
-    const half = H / 2 + (matchMedia("(pointer: coarse)").matches ? Math.max(120, floor) : floor);
-    S = 0;
-    for (let a = 0; a < 6.28; a += 0.04) S = Math.max(S, (Math.min(W / 2 / Math.abs(Math.cos(a)), half / Math.abs(Math.sin(a))) * 1.05) / (rim(side, a) * k));
-    me.style.transformOrigin = `${lx * k}px ${ly * k}px`;
-    // The scene sits behind the open lens and grows with it, so nothing has to be masked or redrawn.
-    inner.style.setProperty("--big", `${Math.ceil(148 * k * S)}px`);
-  };
-  const draw = (p: number) => {
-    const z = back ? 1 - ease((p - 0.22) / 0.6) : ease(p / 0.62), full = z >= 0.999;
-    const s = Math.exp(Math.log(S) * z), q = (1 - 1 / s) / (1 - 1 / S);
-    // On the way to the middle of the screen, the edge of the photo never rises above the bottom of it.
-    const x = cx + (W / 2 - cx) * q, y = Math.max(cy + low + (H / 2 - cy - low) * q, Math.min(cy + low, H + low - rest * s));
-    me.style.transform = `translate3d(${(x - cx).toFixed(2)}px,${(y - cy).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
-    const t = clamp(1 - z * 5);
-    say.style.opacity = String(t); say.style.visibility = t ? "visible" : "hidden";
-    say.style.transform = `translate3d(${(z * away).toFixed(1)}px,0,0)`;
-    // Behind the closed lens there is nothing to see, so nothing is there.
-    inner.style.visibility = z > 0.002 ? "visible" : "hidden";
-    eye.style.opacity = String(1 - ease((z - 0.04) / 0.36));
-    inner.style.transform = full ? "none" : `translate3d(${(x - W / 2).toFixed(2)}px,${(y - H / 2).toFixed(2)}px,0) scale(${(s / S).toFixed(5)})`;
-    if (!back) {
-      // Before the scene lets go, its bottom edge opens and the papers may hang over what comes next.
-      section.toggleAttribute("data-free", p > 0.9);
-      scraps.forEach((_, i) => {
-        const c = ease((p - 0.5 - i * 0.035) / 0.16);
-        soft[i].style.opacity = (1 - c).toFixed(3); sharp[i].style.opacity = c.toFixed(3);
-      });
-    }
-  };
-  measure();
-  return {
-    measure: () => { measure(); cur = -1; },
-    step: (dt: number) => {
-      want = clamp((scrollY - top) / run);
-      if (cur === want && low === floor) return false;
-      const far = scrollY < top - H * 1.2 || scrollY > top + run + H * 1.2;
-      cur = cur < 0 || far || Math.abs(want - cur) < 0.0004 ? want : cur + (want - cur) * (1 - Math.exp(-dt * 11));
-      low = far || Math.abs(floor - low) < 0.5 ? floor : low + (floor - low) * (1 - Math.exp(-dt * 9));
-      draw(cur);
-      return cur !== want || low !== floor;
-    },
-    sag,
-    end: () => top + run,
-  };
-}
-
-/** A scene that the scroll plays: 0 when its pinned stage locks, 1 when it lets go. Positions are measured once, never while scrolling. */
-function scene(el: HTMLElement, draw: (p: number) => void) {
-  const pin = el.firstElementChild as HTMLElement;
-  let top = 0, run = 1, cur = -1, want = 0;
-  const measure = () => {
-    const y = el.getBoundingClientRect().top + scrollY, spare = el.offsetHeight - pin.offsetHeight;
-    // No room to pin (a short window): play it while it crosses the screen instead.
-    if (spare > 40) { top = y; run = spare; } else { top = y - innerHeight * 0.7; run = Math.max(200, el.offsetHeight * 0.7); }
-  };
-  return {
-    measure: () => { measure(); cur = -1; },
-    step: (dt: number) => {
-      want = clamp((scrollY - top) / run);
-      if (cur === want) return false;
-      cur = cur < 0 || Math.abs(want - cur) < 0.0006 ? want : cur + (want - cur) * (1 - Math.exp(-dt * 12));
-      draw(cur);
-      return cur !== want;
-    },
-  };
-}
-
-/** 0 when the top of an element is `from` screens down the window, 1 when it reaches `to`. */
-function pass(el: HTMLElement, from: number, to: number, draw: (p: number) => void) {
-  let top = 0, was = -1;
-  return { measure: () => { top = el.getBoundingClientRect().top + scrollY; was = -1; }, step: () => { const p = clamp((scrollY + innerHeight * from - top) / (innerHeight * (from - to))); if (p !== was) { was = p; draw(p); } return false; } };
-}
-
-/** Where an element sits inside another one, ignoring any movement it is in the middle of. */
-const spot = (e: HTMLElement, root: HTMLElement) => { let x = 0, y = 0, n: HTMLElement | null = e; while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null; } return [x + e.offsetWidth / 2, y + e.offsetHeight / 2]; };
 
 export default function Live({ t: say }: { t: Words }) {
   useEffect(() => {
@@ -113,9 +20,8 @@ export default function Live({ t: say }: { t: Words }) {
 
     const play = shell(root, say, off.signal);
 
-    // Sections that come into focus once.
+    // What a section does the first time it is seen.
     const enter = new Map<Element, () => void>();
-    const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = "1"; seen.unobserve(e.target); if (live) enter.get(e.target)?.(); } }), { rootMargin: "0px 0px -22% 0px", threshold: 0.12 });
 
     // Voice note: the scroll plays it, and each fact leaves the sentence for its line on the client card.
     const pin = $(".d-pin"), tabs = [...pin.querySelectorAll<HTMLButtonElement>(".d-tabs button")], next = pin.querySelector<HTMLElement>(".d-next")!;
@@ -211,53 +117,9 @@ export default function Live({ t: say }: { t: Words }) {
     }, on);
     msg.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } }, on);
 
-    // One order, four reports.
-    const board = $(".d-board"), total = board.querySelector<HTMLElement>(".d-source b")!, heard = $(".d-track .d-verdict"), wires = [...board.querySelectorAll("svg g")];
-    const tags = [...board.querySelectorAll<HTMLElement>("li")].map((li, i) => ({ li, wire: wires[i], name: li.querySelector("span")!.textContent!, num: li.querySelector("b")!, btn: li.querySelector("button")! }));
-    let orders = 31, pressed = false;
-    // An order is a small ball. It rolls down every track, and falls off where the tag is broken.
-    const roll = () => {
-      const o = board.getBoundingClientRect(), box = board.querySelector("svg")!.getBoundingClientRect(), flat = !box.width, s = total.getBoundingClientRect();
-      tags.forEach(({ li, wire, num }) => {
-        const dead = li.classList.contains("is-off"), ball = document.createElement("i"), steps = 14, stop = dead ? 0.52 : 1, pts: number[][] = [];
-        if (flat) { const n = num.getBoundingClientRect(), x0 = s.left + s.width / 2 - o.left, y0 = s.bottom - o.top, x1 = n.left + n.width / 2 - o.left, y1 = n.top + n.height / 2 - o.top; for (let k = 0; k <= steps; k++) { const u = (k / steps) * stop; pts.push([x0 + (x1 - x0) * u * u, y0 + (y1 - y0) * u]); } }
-        else { const line = wire.querySelector("path")!, len = line.getTotalLength(); for (let k = 0; k <= steps; k++) { const q = line.getPointAtLength((k / steps) * stop * len); pts.push([(say.ar ? box.right - (q.x / 200) * box.width : box.left + (q.x / 200) * box.width) - o.left, box.top + (q.y / 400) * box.height - o.top]); } }
-        ball.className = "d-ball"; board.append(ball);
-        const frames: Keyframe[] = pts.map(([x, y], k) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`, opacity: 1, offset: (k / steps) * (dead ? 0.5 : 1) }));
-        if (dead) { const [x, y] = pts[steps], d = say.ar ? -1 : 1; frames[steps].easing = "cubic-bezier(.4,0,1,.6)"; frames.push({ transform: `translate(${x + d * 26}px,${y + 96}px) scale(.8)`, opacity: 0, offset: 1 }); }
-        ball.animate(frames, { duration: dead ? 1300 : 820, easing: "linear", fill: "forwards" }).finished.catch(() => {}).then(() => ball.remove());
-      });
-    };
-    enter.set(board, () => { for (let i = 0; i < 3; i++) later(() => { if (!pressed) order(); }, 500 + i * 1150); });
-    board.querySelector(".d-source .d-btn")!.addEventListener("click", () => { pressed = true; order(); chord(); }, on);
-    // One rising note for every report that heard the order. A broken one leaves a hole in the tune.
-    const chord = () => tags.filter(({ li }) => !li.classList.contains("is-off")).forEach((g, k) => { const i = tags.indexOf(g); play("note", { cut: !k, rate: [1, 1.26, 1.5, 2][i], gain: i === 3 ? 0.6 : 0.8, wait: (live ? 0.66 : 0.02) + i * 0.13 }); });
-    const order = () => {
-      if (live) roll();
-      total.textContent = String(++orders);
-      tags.forEach(({ li, num }) => {
-        if (li.classList.contains("is-off")) return;
-        const next = String(Number(num.textContent) + 1); num.textContent = next; if (live) num.animate([{ opacity: 1, filter: "blur(5px)" }, { opacity: 1, filter: "none" }], { duration: 420, delay: 640, fill: "backwards" });
-      });
-      const deaf = tags.filter(({ li }) => li.classList.contains("is-off")).map(({ name }) => name);
-      later(() => { heard.textContent = deaf.length ? `${deaf.join(say.ar ? "، " : ", ")} ${say.track.missed}` : say.track.all; }, live ? 700 : 0);
-    };
-    tags.forEach(({ li, wire, btn }) => btn.addEventListener("click", () => {
-      const dead = li.classList.toggle("is-off"); wire.classList.toggle("is-off", dead);
-      btn.firstChild!.textContent = dead ? say.track.fix : say.track.cut; heard.textContent = dead ? say.track.broke : say.track.fixed;
-    }, on));
-
-    // What is stuck: pick a paper, get a message that is ready to send.
-    const desk = $(".d-desk"), papers = [...desk.querySelectorAll<HTMLAnchorElement>("li a")], ask = desk.querySelector("textarea")!, start = desk.querySelector<HTMLElement>(".d-sheet p span")!, sheet = $(".d-sheet");
-    const send = sheet.querySelector<HTMLAnchorElement>(".d-btn")!, post = sheet.querySelector<HTMLAnchorElement>(".d-link")!;
-    const link = () => { const q = encodeURIComponent(ask.value); send.href = `https://wa.me/201014320839?text=${q}`; post.href = `mailto:kareem@kareemamgad.com?body=${q}`; };
-    ask.addEventListener("input", link, on);
-    papers.forEach((a) => { a.setAttribute("role", "button"); a.removeAttribute("target"); a.addEventListener("click", (e) => {
-      e.preventDefault(); papers.forEach((x) => { if (x === a) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
-      ask.value = a.dataset.msg!; start.textContent = a.dataset.first!; link();
-      if (live) [ask, start].forEach((x, i) => x.animate([{ filter: "blur(9px)", opacity: 0.3 }, { filter: "none", opacity: 1 }], { duration: 480, delay: i * 90, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }));
-      const r = sheet.getBoundingClientRect(); if (r.top > innerHeight - 220) sheet.scrollIntoView({ block: "center", behavior: live ? "smooth" : "auto" });
-    }, on); a.addEventListener("keydown", (e) => { if (e.key === " ") { e.preventDefault(); a.click(); } }, on); });
+    const kit = { live, ar: say.ar, on, later, play, enter };
+    orders(root, kit, say.track);
+    letters(root, kit);
 
     // Two languages.
     const split = $(".d-split"), range = split.querySelector("input")!;
@@ -265,103 +127,13 @@ export default function Live({ t: say }: { t: Words }) {
     let mine = false; range.addEventListener("input", () => { mine = true; slide(); }, on);
     const sweep = pass(split, 0.95, 0.3, (p) => { if (!mine) { range.value = String(Math.round(say.ar ? 4 + p * 46 : 96 - p * 46)); slide(); } });
 
-    // What plays on arrival waits for the opening to lift, so a link straight to a section still shows it.
-    let watched = false; const opening = !!root.dataset.intro;
-    const watch = () => { if (watched || off.signal.aborted) return; watched = true; later(() => { root.dataset.bar = "1"; }, opening ? 820 : 260); root.querySelectorAll(".f,.d-part,.d-desk,.d-note,.d-board,.d-shop,.d-code,.d-mails,.d-index").forEach((e) => seen.observe(e)); };
-
-    const header = $(".d-top"), bar = header.querySelector("nav")!, drop = bar.querySelector<HTMLElement>(".d-drop")!, links = [...bar.querySelectorAll("a")], habits = [...root.querySelectorAll<HTMLElement>(".d-how li")], how = $(".d-how");
-    const close = live ? camera($(".d-end"), $(".d-chart"), say.ar ? "l" : "r", true) : null;
-    const open = live ? camera($(".d-open"), $(".d-inside"), say.ar ? "r" : "l", false) : null;
-    const cams = close && open ? [open, close, loosePapers($(".d-open"), () => wake(), off.signal, play), voice, dig, sweep] : [];
-    // Project cards: each one arrives soft and lands sharp, while the one it covers slips out of focus.
-    const cards = [...root.querySelectorAll<HTMLElement>(".d-works li")].map((li) => ({ li, card: li.querySelector<HTMLElement>(".d-card")!, veil: li.querySelector<HTMLElement>(".d-veil")!, soft: [...li.querySelectorAll<HTMLElement>(".is-soft")], tall: li.querySelector<HTMLElement>(".d-tall")!, dock: 74, was: "" }));
-    const works = $(".d-works ul");
-    let lift = 0;
-    const shelf = () => {
-      const tall = cards.map((c) => c.li.offsetHeight); lift = Math.min(46, parseFloat(getComputedStyle(cards[0].card).paddingTop) - 3);
-      cards.forEach((c, i) => { c.dock = Math.min(74, innerHeight - tall[i] - 12); c.li.style.top = `${c.dock}px`; });
-    };
-    const stack = () => {
-      const box = works.getBoundingClientRect();
-      if (box.top > innerHeight * 1.3 || box.bottom < -200) return;
-      const at = cards.map(({ li }) => li.getBoundingClientRect());
-      cards.forEach((c, i) => {
-        const near = clamp((innerHeight - at[i].top) / Math.min(innerHeight - c.dock, innerHeight)), over = i === cards.length - 1 ? 0 : clamp(1 - (at[i + 1].top - cards[i + 1].dock) / Math.min(at[i].height, innerHeight));
-        const blur = Math.max(1 - ease((near - 0.45) / 0.45), ease((over - 0.2) / 0.5)), key = `${near.toFixed(3)} ${over.toFixed(3)}`;
-        if (key === c.was) return; c.was = key;
-        c.card.style.transform = over ? `translate3d(0,${(-ease(over) * lift).toFixed(1)}px,0) scale(${(1 - ease(over) * 0.06).toFixed(4)})` : "none";
-        c.veil.style.opacity = (ease(over) * 0.6).toFixed(3);
-        c.soft.forEach((e) => { e.style.opacity = blur.toFixed(3); e.style.visibility = blur < 0.004 ? "hidden" : "visible"; });
-        c.tall.style.transform = `translate3d(0,${((1 - ease(near)) * 34).toFixed(2)}%,0)`;
-      });
-    };
-    // The drop of glass in the menu: under the link being pointed at, otherwise under the section on screen.
-    let marks: number[] = [], here = -1, under = -1, hold = 0;
-    const slip = (i: number) => {
-      if (i === under) return;
-      const a = links[i]; if (!a) { under = -1; delete drop.dataset.on; return; }
-      drop.style.setProperty("--x", `${a.offsetLeft}px`); drop.style.setProperty("--w", `${a.offsetWidth}px`);
-      if (under >= 0 && live) drop.animate([{ scale: "1 1" }, { scale: "1.14 .8", offset: 0.3 }, { scale: "1 1" }], { duration: 460, easing: "ease-out" });
-      under = i; if (!drop.dataset.on) { void drop.offsetWidth; drop.dataset.on = "1"; }
-    };
-    const place = () => { let i = -1; const y = scrollY + innerHeight * 0.45; marks.forEach((m, k) => { if (y >= m) i = k; }); if (i !== here) { here = i; if (!bar.matches(":hover")) slip(here); links.forEach((a, k) => { if (k === i) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); }); } };
-    links.forEach((a, i) => { a.addEventListener("pointerenter", () => slip(i), on); a.addEventListener("focus", () => slip(i), on); a.addEventListener("blur", () => slip(here), on); });
-    bar.addEventListener("pointerleave", () => slip(here), on);
-    let raf = 0, last = 0, y0 = scrollY;
-    const frame = (t: number) => {
-      const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
-      const y = scrollY;
-      place();
-      if (t < hold) { header.dataset.state = "back"; y0 = y; } else if (Math.abs(y - y0) > 6 || y < 40) { header.dataset.state = y < 40 ? "top" : y < y0 ? "back" : "away"; y0 = y; }
-      if (live) {
-        const r = how.getBoundingClientRect();
-        if (r.top < innerHeight && r.bottom > 0) {
-          let best = 0, d = 1e9;
-          habits.forEach((h, i) => { const b = h.getBoundingClientRect(), m = Math.abs((b.top + b.bottom) / 2 - innerHeight * 0.5); if (m < d) { d = m; best = i; } });
-          habits.forEach((h, i) => h.classList.toggle("is-now", i === best));
-        }
-      }
-      if (live) stack();
-      const more = cams.map((c) => c.step(dt)).some(Boolean);
-      raf = more ? requestAnimationFrame(frame) : 0;
-    };
-    const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-    const size = () => { if (live) { field(); shelf(); aim(); } cards.forEach((c) => { c.was = ""; }); cams.forEach((c) => c.measure()); marks = links.map((a) => { const e = root.querySelector(a.getAttribute("href")!)!; return e.getBoundingClientRect().top + scrollY; }); under = -1; slip(here); wake(); };
-    addEventListener("scroll", wake, { passive: true, signal: off.signal });
-    // Hover effects answer a hand that moves, not a page that scrolls under a resting pointer.
-    addEventListener("scroll", () => { if (root.dataset.hand) delete root.dataset.hand; }, { passive: true, signal: off.signal });
-    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) root.dataset.hand = "1"; }, { passive: true, signal: off.signal });
-    let bw = innerWidth, bh = innerHeight;
-    addEventListener("resize", () => { if (innerWidth !== bw || Math.abs(innerHeight - bh) > 120) { bw = innerWidth; bh = innerHeight; size(); } else { open?.sag(); close?.sag(); wake(); } }, on);
-    // The zoom aims at a lens of his glasses, so it measures again whenever his photo changes size.
-    const grow = new ResizeObserver(() => size()); grow.observe(root); if (live) root.querySelectorAll(".d-me, .d-stage").forEach((e) => grow.observe(e));
-    // Going to a section: a breath on the lens, the page moves behind it, and the new place comes clear.
-    const fog = $(".d-fog"); let trip = 0;
-    // The graphics card prepares the mist on one corner of the page, so the first trip does not stutter.
-    if (live) { fog.style.cssText = "visibility:visible;inset:0 auto auto 0;width:64px;height:64px;opacity:.01;backdrop-filter:blur(16px)"; later(() => { if (!trip) fog.style.cssText = ""; }, 600); }
-    const land = (hash: string) => {
-      const to = root.querySelector<HTMLElement>(hash)!, html = document.documentElement, was = html.style.scrollBehavior;
-      html.style.scrollBehavior = "auto";
-      if (location.hash === hash) to.scrollIntoView(); else location.hash = hash;
-      if (hash === "#write") scrollTo(0, close!.end()); else if (hash === "#top") scrollTo(0, 0);
-      html.style.scrollBehavior = was; to.tabIndex = -1; to.focus({ preventScroll: true });
-    };
-    const travel = async (hash: string) => {
-      const id = ++trip, clear = { backdropFilter: "blur(0px)", backgroundColor: "color-mix(in srgb, var(--milk) 0%, transparent)" }, misty = { backdropFilter: "blur(16px)", backgroundColor: "color-mix(in srgb, var(--milk) 88%, transparent)" };
-      hold = performance.now() + 1500; fog.style.cssText = "visibility:visible";
-      try {
-        await fog.animate([clear, misty], { duration: 260, easing: "cubic-bezier(.4,0,.7,.4)", fill: "forwards" }).finished;
-        if (id !== trip || off.signal.aborted) return;
-        land(hash); wake(); await new Promise((r) => later(() => r(0), 90));
-        if (id !== trip) return;
-        await fog.animate([misty, clear], { duration: 620, easing: "cubic-bezier(.2,.6,.3,1)", fill: "forwards" }).finished;
-      } catch {}
-      if (id === trip) { fog.style.visibility = ""; fog.getAnimations().forEach((a) => a.cancel()); }
-    };
-    if (live) root.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); travel(a.getAttribute("href")!); }, on));
+    const { watch, wake } = walk(root, {
+      live, ar: say.ar, signal: off.signal, later, enter, look: ".f,.d-part,.d-desk,.d-note,.d-board,.d-shop,.d-code,.d-mails,.d-index",
+      scenes: (stir) => [loosePapers($(".d-open"), stir, off.signal, play), voice, dig, sweep], fit: () => { field(); aim(); },
+    });
     intro(root, off.signal, watch).catch(() => { delete root.dataset.intro; }).then(watch);
     wake();
-    return () => { off.abort(); seen.disconnect(); grow.disconnect(); cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
+    return () => { off.abort(); timers.forEach(clearTimeout); };
   }, []);
   return null;
 }

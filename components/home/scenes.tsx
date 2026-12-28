@@ -45,13 +45,13 @@ export function Me({ alt, late, first }: { alt: string; late?: boolean; first?: 
   );
 }
 
-export function Social({ wa }: { wa: string }) {
+export function Social({ wa, code = true }: { wa: string; code?: boolean }) {
   const all = [["whatsapp", wa, "https://wa.me/201014320839"], ["linkedin", "LinkedIn", "https://linkedin.com/in/kareemamged"], ["github", "GitHub", "https://github.com/kareemxamged"]] as const;
-  return <ul className="d-social">{all.map(([id, name, url]) => <li key={id}><a href={url} target="_blank" rel="me noreferrer" aria-label={name} title={name}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={LOGOS[id]} /></svg></a></li>)}</ul>;
+  return <ul className="d-social">{all.filter(([id]) => code || id !== "github").map(([id, name, url]) => <li key={id}><a href={url} target="_blank" rel="me noreferrer" aria-label={name} title={name}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={LOGOS[id]} /></svg></a></li>)}</ul>;
 }
 
 /** The glass bar. `away` is set on every page but the home page: the address of the same page in the other language. */
-export function Top({ c, away }: { c: Copy; away?: string }) {
+export function Top({ c, away }: { c: Pick<Copy, "lang" | "home" | "main" | "nav" | "other" | "modes" | "dark">; away?: string }) {
   const [mx0, my0, mx1, my1] = PATHS.markBox, home = c.lang === "ar" ? "/ar" : "/";
   return (
     <header className="d-top">
